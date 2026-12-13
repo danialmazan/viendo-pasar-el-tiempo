@@ -1,4 +1,5 @@
 import { asset, tileURL } from "./assets";
+import { mobileMap } from "./mobile-map";
 import scenes from "./scenes.json";
 export const itinerary = [
   "mayor",
@@ -536,12 +537,14 @@ function pass(s, a, b, mix, past, style) {
   else ctx.restore();
   return ready;
 }
-export function draw(s) {
+export function buildingLimit() {
+  return Math.min(3200, (3500 * innerWidth) / innerHeight);
+}
+export function draw(s, pins) {
   if (!maps) return {};
   frame++;
   const h = (s.w * innerHeight) / innerWidth,
-    model =
-      gpu && s.build && s.w < Math.min(3200, (3500 * innerWidth) / innerHeight);
+    model = gpu && s.build && s.w < buildingLimit();
   let failed = false;
   if (gpu) {
     Object.assign(camera, {
@@ -596,6 +599,7 @@ export function draw(s) {
     }
     ready = pass(s, s.past, s.past, 0, true, 0) && ready;
   }
+  if (pins) mobileMap(renderer, camera, ctx, s, pins);
   for (const name of s.upcoming || []) prepare(name);
   if (s.warm) models(s.warm, true);
   cancelObsolete();

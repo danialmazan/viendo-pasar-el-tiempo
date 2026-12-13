@@ -20,7 +20,11 @@ const { chromium } = require("playwright"),
     });
     p.setDefaultTimeout(14000);
     const home = "http://127.0.0.1:8172/",
-      click = (k) => p.click("#" + k),
+      click = async (k) => {
+        if (["camera", "watch"].includes(k) && (await p.isHidden("#" + k)))
+          await p.click("#more");
+        await p.click("#" + k);
+      },
       shot = async (n) => {
         await p.waitForTimeout(500);
         await p.screenshot({ path: "/tmp/" + n + ".jpg", quality: 92 });

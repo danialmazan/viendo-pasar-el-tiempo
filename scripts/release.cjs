@@ -113,10 +113,10 @@ async function view(browser, path = "", { optOut, blocked, duplicate } = {}) {
           circle: box("search").width === box("search").height,
           ordered:
             box("search").bottom < box("north").top &&
-            box("minus").bottom < box("watch").top &&
-            box("layers").top - box("camera").bottom >
-              box("camera").top - box("watch").bottom &&
-            box("watch").bottom < box("camera").top,
+            box("minus").bottom < box("layers").top &&
+            box("portal").bottom < box("more").top &&
+            !box("watch").width &&
+            !box("camera").width,
           idle: !get("portal").classList.contains("active"),
           timeline:
             box("year").right < box("play").left &&
@@ -133,7 +133,16 @@ async function view(browser, path = "", { optOut, blocked, duplicate } = {}) {
         idle: true,
         timeline: true,
       });
+      await p.tap("#more");
+      for (const id of ["watch", "camera"]) {
+        assert(await p.isVisible("#" + id + " svg"));
+        assert(await p.isVisible("#" + id + " span"));
+      }
+      await p.tap("#more");
+      assert(await p.isHidden("#watch"));
+      await p.tap("#more");
       await p.tap("#layers");
+      assert(await p.isHidden("#camera"));
       await p
         .locator("#directory button")
         .filter({ hasText: "Puerta del Sol" })
@@ -147,8 +156,9 @@ async function view(browser, path = "", { optOut, blocked, duplicate } = {}) {
         [390, 844],
       ]) {
         await p.setViewportSize({ width, height });
-        await p.waitForFunction(() =>
-          !!document.querySelector("nav #tools") ===
+        await p.waitForFunction(
+          () =>
+            !!document.querySelector("nav #tools") ===
             (innerWidth <= 680 || innerHeight <= 460),
         );
         const failures = await p.evaluate(() => {
@@ -156,8 +166,9 @@ async function view(browser, path = "", { optOut, blocked, duplicate } = {}) {
             "layers",
             "dim",
             "portal",
-            "watch",
-            "camera",
+            ...(document.querySelector("nav #tools")
+              ? ["more"]
+              : ["watch", "camera"]),
             "north",
             "plus",
             "minus",
@@ -173,7 +184,7 @@ async function view(browser, path = "", { optOut, blocked, duplicate } = {}) {
           const mobile = innerWidth <= 680 || innerHeight <= 460;
           const axis = mobile ? "x" : "y";
           const positions = ["layers", "dim", "portal"].map(
-            id => document.getElementById(id).getBoundingClientRect()[axis],
+            (id) => document.getElementById(id).getBoundingClientRect()[axis],
           );
           if (new Set(positions).size !== 1) blocked.push("tool alignment");
           return blocked;
@@ -198,6 +209,7 @@ async function view(browser, path = "", { optOut, blocked, duplicate } = {}) {
         (x) => document.querySelector("#lens").ariaValueNow !== x,
         x,
       );
+      await p.tap("#more");
       await p.click("#camera");
       await p.waitForSelector("#print");
       await p.click("#findCard");
@@ -244,6 +256,7 @@ async function view(browser, path = "", { optOut, blocked, duplicate } = {}) {
       [/^city\/0_0\.bin/, null, "#notice:enabled", "#notice:empty"],
     ]) {
       const { p, unblock, finish } = await view(b, "", { blocked });
+      if (action === "#watch" || action === "#camera") await p.tap("#more");
       if (action) await p.click(action);
       if (action === "#search") await p.fill("#results input", "Gran Vía,1");
       await p.waitForSelector(retry);

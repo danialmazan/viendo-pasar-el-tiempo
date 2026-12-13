@@ -7,6 +7,7 @@ import {
   setup,
   resize,
   draw,
+  buildingLimit,
   gpu,
   inspect,
   itinerary,
@@ -248,9 +249,14 @@ function copy() {
   );
   studioText();
   const postcardName = t("Postales del tiempo", "Postcards through time");
-  button("camera", postcardName, icon("postcard"));
+  button("more", t("Vídeo y postales", "Video and postcards"));
+  button(
+    "camera",
+    postcardName,
+    icon("postcard") + "<span>" + postcardName + "</span>",
+  );
   const filmName = t("Madrid en un minuto", "Madrid in a minute");
-  button("watch", filmName, icon("film"));
+  button("watch", filmName, icon("film") + "<span>" + filmName + "</span>");
   button("exitStep", t("Salir del viaje", "Exit journey"), icon("close"));
   button("leavePlace", t("Cerrar", "Close"), icon("close"));
   id("dim").hidden = !gpu;
@@ -552,7 +558,8 @@ function frame(now) {
     view === "story" && automatic && !anim && chapterReady
       ? [itinerary[chapter + 1]]
       : [];
-  const result = draw(s);
+  position();
+  const result = draw(s, mobileRail.matches ? id("labels").children : null);
   if (view === "story") {
     const ready = !!result.ready && !result.failed && !anim;
     if (ready && !chapterReady && automatic) request();
@@ -573,7 +580,9 @@ function frame(now) {
         : s.build && !result.model
           ? t("Acércate para ver edificios", "Zoom in for buildings")
           : selected || "";
-  id("notice").disabled = !(failed || result.out);
+  const zoomToBuildings =
+    mobileRail.matches && result.ready && s.build && !result.model && gpu;
+  id("notice").disabled = !(failed || result.out || zoomToBuildings);
   if (failed) {
     id("notice").style.pointerEvents = "auto";
     id("notice").onclick = retry;
@@ -583,7 +592,14 @@ function frame(now) {
       clearFocus();
       fly({ x: 290, y: 260, w: 1350 });
     };
-  } else id("notice").style.pointerEvents = "none";
+  } else if (zoomToBuildings) {
+    id("notice").style.pointerEvents = "auto";
+    id("notice").onclick = () =>
+      zoom(Math.min(950, buildingLimit() * 0.8) / s.w);
+  } else {
+    id("notice").onclick = null;
+    id("notice").style.pointerEvents = "none";
+  }
   id("year").textContent = y;
   if (!scrubbing) rail.value = s.pos;
   rail.setAttribute("aria-valuetext", y);
@@ -643,8 +659,6 @@ function frame(now) {
       height: s.r * 2 + "px",
     });
   }
-
-  position();
 }
 function fly(to, ms = 1100) {
   anim = { from: { ...s }, to, start: performance.now(), ms: reduce ? 1 : ms };
@@ -1221,10 +1235,35 @@ document.onkeydown = (e) => {
 const mobileRail = matchMedia(
   "(max-width: 680px), (pointer: coarse) and (max-height: 460px)",
 );
+const more = id("more");
+function setMedia(open) {
+  more.setAttribute("aria-expanded", String(open));
+}
+more.onclick = () => setMedia(more.getAttribute("aria-expanded") !== "true");
+document.addEventListener("pointerdown", (e) => {
+  if (
+    more.getAttribute("aria-expanded") === "true" &&
+    !e.target.closest("#more, #mediaActions")
+  )
+    setMedia(false);
+});
+id("mediaActions").addEventListener("click", () => setMedia(false));
+document.addEventListener(
+  "keydown",
+  (e) => {
+    if (e.key === "Escape" && more.getAttribute("aria-expanded") === "true") {
+      e.stopPropagation();
+      setMedia(false);
+      more.focus();
+    }
+  },
+  true,
+);
 function arrangeControls() {
+  setMedia(false);
   if (mobileRail.matches) {
     $("nav").prepend(id("search"));
-    $("nav").append(id("tools"));
+    more.before(id("tools"));
   } else {
     id("find").prepend(id("search"));
     id("journey").after(id("tools"));

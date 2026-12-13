@@ -61,12 +61,15 @@ The scenes command generates fixed-camera map composites, smaller overview tiles
 
 The audit checks the raster manifest, file presence and image headers, and walks each binary building record. The original snapshots yielded 496 raster assets and 1,413 geometry tiles. The journey lives in scripts/app.js. The bilingual landmark captions, approximate anchor points and comparison years live in scripts/places.js. Review those separately on refresh.
 
+Mobile maps use the municipal outline in `scripts/boundary.json`. To regenerate it from the Barrios snapshot described in SOURCES.md, place the GeoJSON in `raw/barrios.json` and run `.venv/bin/python scripts/boundary.py` with Shapely and pyproj before building. The outline uses present-day limits for every date.
+
 ## Browser checks
 
 Start the local server, install npm dependencies and use a local Chrome installation. The Playwright scripts write screenshots under /tmp.
 
 - `npm run test:release` intercepts the intended public routes in Chrome, reads the local files, simulates the analytics script and tests both languages, compact controls, four selected-place layouts, postcard dismissal and sharing, retries and the final film shot. It does not need a local HTTP server.
 - `node editions.cjs` checks postcard PNG exports and link round trips, portal entry and film controls at three widths. Add `search` for bilingual address search and missing coverage or `film` to time full playback and check replay.
+- `node scripts/mobile.cjs` taps the building zoom prompt and compares rendered pixels around Puente de Toledo during repeated vertical drags in 3D and aerial views.
 - `node check.cjs` captures the landing view and first chapter.
 - `node journey.cjs` runs the seven chapters at 1280 and 390 CSS pixels with reduced motion, switches language, opens the sources, searches Gran Vía 1, checks the guide positions, resumption, restart, 3D, place comparisons and playback, and visits each timeline stop.
 - `node interactions.cjs` checks the three 3D modes and orbit, wheel input on labels, the Sol portal, dismiss and finish paths, Barajas district selection, T4 and snapping across three screen sizes.

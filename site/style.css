@@ -3059,24 +3059,28 @@ body:is(.intro, .free, .story) nav {
   }
 }
 
-.stepHeading {
+#more, #watch span, #camera span {
+  display: none;
+}
+#mediaActions, .stepHeading {
   display: contents;
 }
 #exitStep {
   display: none;
 }
 @media (max-width: 680px), (pointer: coarse) and (max-height: 460px) {
-  /* Switching from label to dot must update the anchor in the same frame. */
+  /* The canvas paints the pins. Keep native controls for touch and keyboard. */
   .pin {
+    opacity: 0;
     transition: none;
   }
-  .pin:before {
-    left: 50%;
-    transform: translate(-50%, 50%);
-    bottom: 0;
+  .pin:focus-visible {
+    opacity: 1;
+    color: transparent;
+    text-shadow: none;
   }
-  .pin.dot:before {
-    bottom: 50%;
+  .pin:focus-visible::before, .pin:focus-visible::after {
+    opacity: 0;
   }
   .pin.dot:is(:hover, :focus-visible) {
     transform: translate(-50%, -50%);
@@ -3085,6 +3089,53 @@ body:is(.intro, .free, .story) nav {
     padding: 0;
     font-size: 0;
     background: none;
+  }
+  nav #more {
+    display: flex;
+    width: calc(var(--size) + 4px);
+    height: calc(var(--size) + 4px);
+    border-radius: 50%;
+    color: var(--gold);
+    background: #0a141ef5;
+    border: 1px solid #ffcf8899;
+  }
+  nav #more[aria-expanded="true"] {
+    transform: rotate(45deg);
+    color: var(--ink);
+    background: var(--gold);
+  }
+  nav #mediaActions {
+    display: none;
+  }
+  body:is(.story, .intro, .free) nav:has(#more[aria-expanded="true"]) {
+    z-index: 7;
+  }
+  #more[aria-expanded="true"] + #mediaActions {
+    display: grid;
+    position: absolute;
+    bottom: 0;
+    right: calc(100% + 10px);
+    gap: 7px;
+    justify-items: end;
+  }
+  nav #mediaActions :is(#watch, #camera) {
+    width: max-content;
+    height: 43px;
+    padding: 0 16px;
+    border-radius: 24px;
+    font: 650 12px Manrope;
+    background: #0a141efa;
+    border-color: #ffcf8899;
+    box-shadow: 0 3px 14px #050e1966;
+    color: var(--gold);
+  }
+  #mediaActions :is(#watch, #camera) svg {
+    width: 20px;
+    height: 20px;
+  }
+  #mediaActions :is(#watch, #camera) span {
+    display: inline;
+    color: #fff7e9;
   }
   .author {
     border-right: 1px solid #fff4;
@@ -3105,38 +3156,42 @@ body:is(.intro, .free, .story) nav {
     position: static;
     transform: none;
     flex-direction: column;
-    margin-top: 9px;
+    margin-top: 3px;
     gap: 0;
-    border-radius: 25px;
-    border: 1px solid #ffcf8877;
+    border-radius: 26px;
+    border: 1px solid var(--gold);
     background: #101b25f2;
     box-shadow: 0 3px 14px #050e1944;
     overflow: hidden;
   }
   nav #tools :is(#layers, #dim, #portal) {
-    width: calc(var(--size) + 4px);
-    height: calc(var(--size) + 4px);
+    width: calc(var(--size) + 8px);
+    height: calc(var(--size) + 8px);
     border-radius: 0;
     border: none;
     padding: 0;
-    font-size: 14px;
-    color: var(--gold);
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--gold);
     box-shadow: none;
   }
   nav #tools :is(#dim, #portal) {
-    border-top: 1px solid #ffda9840;
+    border-top: 1px solid #62421c55;
   }
-  nav #tools #portal svg {
+  nav #tools :is(#layers, #portal) svg {
     display: block;
-    width: 21px;
+    color: inherit;
+    width: 22px;
+    height: 22px;
   }
   nav #tools #portal .short {
     display: none;
   }
   nav #tools #dim.active:hover,
-  nav #tools :is(#layers, #dim, #portal):is(.active, :hover) {
-    background: var(--gold);
-    color: var(--ink);
+  nav #tools :is(#layers, #dim, #portal):is(.active, :active),
+  body:has(#panel:not([hidden])) nav #tools #layers {
+    background: #162331;
+    color: var(--gold);
   }
   #results {
     top: max(102px, calc(98px + env(safe-area-inset-top)));
@@ -3254,9 +3309,21 @@ body:is(.intro, .free, .story) nav {
     --size: 30px;
     top: 46px;
   }
-  body nav #tools, .reading nav #tools {
-    position: absolute;
-    right: calc(100% + 10px);
-    bottom: 0;
+  body:not(.story) nav:has(#tools) {
+    grid-template-columns: 40px 32px;
+    column-gap: 9px;
+  }
+  body:not(.story) nav:has(#tools) > :is(#search, #north, .zoom) {
+    grid-column: 2;
+  }
+  body:not(.story) nav #tools, .reading nav #tools {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    align-self: end;
+    margin: 0;
+  }
+  body:not(.story) nav #more {
+    grid-column: 1;
+    grid-row: 4;
   }
 }
