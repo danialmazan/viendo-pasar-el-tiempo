@@ -1,0 +1,10 @@
+node_modules/
+.venv/
+raw/
+.DS_Store
+__pycache__/
+previews/
+review-evidence-*/
+viendo_pasar_el_tiempo_review_*.md
+publication/evidence/
+publication/RELEASE.md

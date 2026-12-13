@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="{{lang}}">
+  <head>
+    <meta charset="utf-8" />
+    <base href="{{base}}" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <link rel="icon" href="alcala.svg" />
+    <title>{{title}}</title>
+    <meta name="description" content="{{description}}" />
+    <meta name="author" content="Daniel Almazán" />
+    <meta name="theme-color" content="#0b141c" />
+    <link rel="canonical" href="{{canonical}}" />
+    <link rel="alternate" hreflang="es" href="{{root}}" />
+    <link rel="alternate" hreflang="en" href="{{root}}en/" />
+    <link rel="alternate" hreflang="x-default" href="{{root}}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Daniel Almazán" />
+    <meta property="og:url" content="{{canonical}}" />
+    <meta property="og:title" content="{{title}}" />
+    <meta property="og:description" content="{{description}}" />
+    <meta property="og:locale" content="{{locale}}" />
+    <meta property="og:locale:alternate" content="{{alternate}}" />
+    <meta property="og:image" content="{{image}}" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="{{alt}}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="{{title}}" />
+    <meta name="twitter:description" content="{{description}}" />
+    <meta name="twitter:image" content="{{image}}" />
+    <meta name="twitter:image:alt" content="{{alt}}" />
+    <link rel="stylesheet" href="style.css?v={{version}}" />
+    <link
+      rel="preload"
+      href="cormorant-garamond-latin-wght-italic.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+  </head>
+  <body>
+    <button id="skip"></button>
+    <canvas id="scene" tabindex="0" role="application"></canvas>
+    <div id="shade"></div>
+    <div id="labels" role="region"></div>
+    <header>
+      <a
+        class="author"
+        href="https://danielalmazan.com/"
+        aria-label="Daniel Almazán"
+        ><svg
+          class="dsf-mark"
+          viewBox="0 0 32 32"
+          width="16"
+          height="16"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path fill="currentColor" d="M6 6h9v20H6zM17 6a9 9 0 0 1 9 9h-9z" />
+          <path
+            fill="currentColor"
+            fill-opacity=".42"
+            d="M17 17h9a9 9 0 0 1-9 9z"
+          /></svg
+        ><span>Daniel Almazán</span></a
+      ><button id="home">
+        <img id="sun" src="alcala.svg" alt="" /><span
+          class="masthead"
+          aria-hidden="true"
+          ><span>Viendo pasar <em>el tiempo</em></span
+          ><span>Ahí está, <em>ahí está</em></span></span
+        >
+      </button>
+      <div id="find">
+        <button id="search"></button>
+        <div id="results" hidden>
+          <input autocomplete="off" type="search" />
+          <div id="matches"></div>
+        </div>
+      </div>
+      <button id="lang"></button><button id="info"></button>
+    </header>
+    <main>
+      <div id="kicker"></div>
+      <h1></h1>
+      <p id="intro"></p>
+      <div id="actions">
+        <button id="back" hidden></button><button id="tour"></button
+        ><button id="explore"></button>
+      </div>
+    </main>
+    <div id="compareGroup" role="region">
+    <div id="compare" hidden>
+      <select id="past"></select
+      ><button id="mode"></button><button id="closeCompare"></button>
+    </div>
+    <div id="lens" role="slider" aria-valuemin="0" aria-valuemax="100" tabindex="0" hidden><span></span></div>
+    </div>
+    <nav>
+      <button id="north">
+        <small>N</small
+        ><svg viewBox="0 0 30 34">
+          <path fill="currentColor" d="M15 1 23 31 15 25Z" />
+          <path fill="#f3c078" d="M15 1 7 31 15 25Z" />
+        </svg>
+      </button>
+      <div><button id="plus">+</button><button id="minus">−</button></div>
+      <button id="watch"></button>
+      <button id="camera"></button>
+    </nav>
+    <div id="journey" role="region" hidden>
+      <button id="resume"></button><button id="forget"></button
+      ><button id="restart"></button>
+    </div>
+    <div id="tools" role="region">
+      <button id="layers"></button><button id="dim"></button
+      ><button id="portal"></button>
+    </div>
+    <section id="studio" hidden>
+      <div class="modes">
+        <button id="light"></button><button id="ages"></button
+        ><button id="heights"></button>
+        <div id="rotation" role="group">
+          <button id="turnLeft"></button><button id="orbit"></button
+          ><button id="turnRight"></button>
+        </div>
+      </div>
+      <div id="illumination">
+        <span>☀</span
+        ><input
+          id="hour"
+          type="range"
+          min="6"
+          max="23"
+          value="17"
+          step=".1"
+        /><output id="hourText" for="hour" aria-live="off"></output
+        ><button id="sunPlay"></button>
+      </div>
+      <div id="legend" hidden></div>
+    </section>
+    <section id="panel" hidden></section>
+    <aside id="place" hidden>
+      <button id="leavePlace"></button><small></small>
+      <h2></h2>
+      <p></p>
+      <button id="then"></button>
+    </aside>
+    <button id="notice" aria-live="polite" disabled></button>
+    <footer>
+      <div id="stamp">
+        <div id="year"></div>
+        <button id="source"></button>
+      </div>
+      <button id="play"></button>
+      <div id="rail">
+        <div id="scale"></div>
+        <input id="time" type="range" min="0" step=".001" value="11" />
+        <div id="ticks"></div>
+      </div>
+    </footer>
+    <div id="credits" role="region">
+      <a href="https://danielalmazan.com/">danielalmazan.com</a
+      ><button id="attribution"></button
+      ><a href="https://ko-fi.com/danialmazan" target="_blank" rel="noopener"
+        ><svg
+          class="dsf-cup"
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.65"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <g class="dsf-steam">
+            <path d="M8 2.8c-.7.8.7 1.5 0 2.4" />
+            <path d="M11.5 2.8c-.7.8.7 1.5 0 2.4" />
+          </g>
+          <g class="dsf-mug">
+            <path d="M4 8.5h11v5.2a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" />
+            <path d="M15 10h1.6a2.4 2.4 0 0 1 0 4.8H15" />
+            <path d="M3.5 21h12" />
+          </g></svg
+        ><span></span
+      ></a>
+    </div>
+    <dialog>
+      <button id="dismiss"></button>
+      <article></article>
+    </dialog>
+    <dialog id="postcard" aria-labelledby="postTitle">
+      <div class="bar">
+        <h2 id="postTitle"></h2>
+        <button id="closeCard"></button>
+      </div>
+      <div class="paper">
+        <canvas id="print" width="1600" height="1080"></canvas>
+        <div id="loadingCard" role="status"></div>
+      </div>
+      <div class="editorInputs">
+        <div id="fields">
+          <button id="findCard" aria-controls="cardSearch" aria-expanded="false"></button
+          ><select id="edition"></select
+          ><input id="caption" maxlength="46" autocomplete="off" />
+        </div>
+        <div id="cardSearch" hidden>
+          <input type="search" autocomplete="off" />
+          <div id="cardMatches"></div>
+        </div>
+      </div>
+      <div id="send">
+        <button id="save"></button><button id="link"></button
+        ><button id="share"></button><button id="visit"></button>
+      </div>
+      <div id="feedback" role="status"></div>
+      <p id="cardNote"></p>
+      <input id="url" readonly hidden />
+    </dialog>
+    <dialog id="cinema" aria-labelledby="filmTitle">
+      <canvas id="dissolve"></canvas>
+      <div id="filmBuffer" role="status" hidden><span id="bufferText"></span><button id="retryFilm" hidden></button></div>
+      <div class="bar">
+        <div id="filmTitle"></div>
+        <button id="exitFilm"></button>
+      </div>
+      <div id="subtitles">
+        <div id="era"></div>
+        <h2 id="line"></h2>
+        <div id="byline"></div>
+        <button id="filmCard" hidden></button>
+      </div>
+      <div id="transport">
+        <button id="toggleFilm"></button
+        ><input
+          id="reel"
+          type="range"
+          min="0"
+          max="60"
+          step="0.1"
+          value="0"
+        /><span id="counter"></span>
+      </div>
+    </dialog>
+    <noscript>{{noscript}}</noscript>
+    <script src="app.js?v={{version}}" defer></script>
+    {{analytics}}
+  </body>
+</html>

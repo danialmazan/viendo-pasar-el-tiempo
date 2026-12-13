@@ -1,0 +1,14 @@
+# Bilingual catalogue entry. The homepage records the successful deployment date.
+- id: viendo-pasar-el-tiempo
+  topics: ["places"]
+  format: {en: "Interactive exhibition", es: "Exposición interactiva"}
+  summary:
+    en: "Find your street in four centuries of Madrid maps and send a postcard through time."
+    es: "Busca tu calle en cuatro siglos de mapas de Madrid y envía una postal del tiempo."
+  title: {en: "Watching time go by", es: "Viendo pasar el tiempo"}
+  description:
+    en: "Follow Madrid from 1622 to today in seven stops, compare aerial photographs and watch the city change in a one-minute film."
+    es: "Recorre Madrid desde 1622 hasta hoy en siete paradas, compara fotografías aéreas y mira cómo cambia la ciudad en una película de un minuto."
+  url: "https://danielalmazan.com/viendo-pasar-el-tiempo/"
+  url_en: "https://danielalmazan.com/viendo-pasar-el-tiempo/en/"
+  url_es: "https://danielalmazan.com/viendo-pasar-el-tiempo/"
