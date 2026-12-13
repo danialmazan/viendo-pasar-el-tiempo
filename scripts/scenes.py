@@ -66,6 +66,6 @@ for name, bounds in scenes.items():
     result = composite(*bounds, n)
     result.save(out / (name + ".webp"), quality=quality, method=5)
     if n > 1600:
-        result.thumbnail((1600, 1600), Image.Resampling.LANCZOS)
-        result.save(out / (name + "-small.webp"), quality=65)
+        result.thumbnail((1200, 1200), Image.Resampling.LANCZOS)
+        result.save(out / (name + "-small.webp"), quality=57)
     print(name, (out / (name + ".webp")).stat().st_size)

@@ -522,6 +522,8 @@ function frame(now) {
   last = now;
   s.pos = Math.max(0, Math.min(10, s.pos));
   s.fast = !!(anim && anim.to.pos != null);
+  // Avoid requesting every neighbourhood crossed during a camera flight.
+  s.moving = !!anim;
   let i = Math.min(9, Math.floor(s.pos)),
     f = s.pos - i;
   s.year = years[i] + (years[i + 1] - years[i]) * f;
@@ -555,14 +557,15 @@ function frame(now) {
   if (s.fast && view === "story" && anim.from.cues?.length)
     s.cues.push(anim.from.cues[0]);
   s.upcoming =
-    view === "story" && automatic && !anim && chapterReady
+    view === "story" && chapter < 6 && !anim && chapterReady &&
+    (automatic || small()) && !navigator.connection?.saveData
       ? [itinerary[chapter + 1]]
       : [];
   position();
   const result = draw(s, mobileRail.matches ? id("labels").children : null);
   if (view === "story") {
     const ready = !!result.ready && !result.failed && !anim;
-    if (ready && !chapterReady && automatic) request();
+    if (ready && !chapterReady && (automatic || small())) request();
     chapterReady = ready;
   }
   reading = result.model;
@@ -1088,17 +1091,9 @@ function locate(p) {
   fly({
     x: p[1],
     y: p[2],
-    w: outside
-      ? small()
-        ? 750
-        : 1420
-      : p[3]
-        ? small()
-          ? 670
-          : 1150
-        : small()
-          ? 410
-          : 770,
+    w: !p[3] ? (small() ? 410 : 770)
+      : outside ? (small() ? 750 : 1420)
+      : (small() ? 670 : 1150),
   });
 }
 let addresses,

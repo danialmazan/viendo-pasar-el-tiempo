@@ -9,7 +9,7 @@ A Spanish and English, static, client-side exhibition of Madrid. The complete re
 - Run `npm start` in this folder with Python 3 installed. Visit [Spanish](http://127.0.0.1:8172/) or [English](http://127.0.0.1:8172/en/).
 - The prepared site runs without npm dependencies. For changes to the JS, use `npm ci` and `npm run build`. Edit the bilingual template in scripts/index.html and the stylesheet in site/style.css. The build writes site/index.html, site/en/index.html, the versioned asset references and both JavaScript bundles. It copies the analytics loader from scripts/analytics.html into both entries. The JS entry points are scripts/app.js and scripts/worker.js. The renderer, film and postcard editor are in scripts/render.js, scripts/cinema.js and scripts/postcard.js.
 - The files under site can be served unchanged from a GitHub Pages project subdirectory on danielalmazan.com. Keep the directory structure, case, worker script, local fonts, licences and all data files. No API credentials, database or external geocoder are required.
-- The static release contains about 333 MB of files. The opening fetched about 2.71 MB on a simulated phone and 2.95 MB on desktop with gzip compression. Address search loads a separate 3 MB index on first use and runs locally.
+- The complete static package is about 832 MB. Clients fetch the images for their current view. At close zoom the renderer looks up populated 1 km cells in the local manifest. Small screens use lighter tiles at intermediate scales. Address search loads a separate 3 MB index on first use and runs locally.
 
 ## Using the exhibit
 
@@ -46,7 +46,9 @@ python3 -m venv .venv
 .venv/bin/python scripts/detail.py
 .venv/bin/python scripts/districts.py
 .venv/bin/python scripts/extra.py
+.venv/bin/python scripts/streets.py
 .venv/bin/python scripts/register.py
+.venv/bin/python scripts/phone.py
 .venv/bin/python scripts/previews.py
 npm run scenes
 npm run build
@@ -55,11 +57,11 @@ npm run artwork
 .venv/bin/python scripts/audit.py
 ```
 
-The downloaders keep the native 1622 and 1927 tiles in `raw/registration/`. The [registration pass](scripts/register.py) reads those originals on every run. Do not copy corrected tiles back into the native directory. Keep both control point tables with the build scripts. For an alignment-only rebuild, run `register.py`, `previews.py 1622 1927`, `npm run scenes -- 1622 1927`, then `npm run build` and the audit.
+The downloaders keep the native 1622 and 1927 tiles in `raw/registration/`. The [registration pass](scripts/register.py) reads those originals on every run. Do not copy corrected tiles back into the native directory. Keep both control point tables with the build scripts. For an alignment-only rebuild, run `register.py`, `phone.py`, `previews.py 1622 1927`, `npm run scenes -- 1622 1927`, then `npm run build` and the audit.
 
 The scenes command generates fixed-camera map composites, smaller overview tiles and the Sol print pair from existing imagery. Keep scripts/scenes.json in sync with camera anchors and review the 1622, 1927 and 1957 alignments when replacing any source. The build does not download any maps.
 
-The audit checks the raster manifest, file presence and image headers, and walks each binary building record. The original snapshots yielded 496 raster assets and 1,413 geometry tiles. The journey lives in scripts/app.js. The bilingual landmark captions, approximate anchor points and comparison years live in scripts/places.js. Review those separately on refresh.
+The audit checks the raster manifest, file presence and image headers, and walks each binary building record. The current build includes 2,392 map images, 450 mobile alternatives and 1,413 geometry tiles. The audit checks the address grid against the aerial manifest and records the two known empty 2025 cells. The journey lives in scripts/app.js. The bilingual landmark captions, approximate anchor points and comparison years live in scripts/places.js. Review those separately on refresh.
 
 Mobile maps use the municipal outline in `scripts/boundary.json`. To regenerate it from the Barrios snapshot described in SOURCES.md, place the GeoJSON in `raw/barrios.json` and run `.venv/bin/python scripts/boundary.py` with Shapely and pyproj before building. The outline uses present-day limits for every date.
 
@@ -67,7 +69,7 @@ Mobile maps use the municipal outline in `scripts/boundary.json`. To regenerate 
 
 Start the local server, install npm dependencies and use a local Chrome installation. The Playwright scripts write screenshots under /tmp.
 
-- `npm run test:release` intercepts the intended public routes in Chrome, reads the local files, simulates the analytics script and tests both languages, compact controls, four selected-place layouts, postcard dismissal and sharing, retries and the final film shot. It does not need a local HTTP server.
+- `npm run test:release` intercepts the intended public routes in Chrome, reads the local files, simulates the analytics script and tests close zoom and layer changes in Latina, both languages, compact controls, four selected-place layouts, postcard dismissal and sharing, retries and the final film shot. It does not need a local HTTP server.
 - `node editions.cjs` checks postcard PNG exports and link round trips, portal entry and film controls at three widths. Add `search` for bilingual address search and missing coverage or `film` to time full playback and check replay.
 - `node scripts/mobile.cjs` taps the building zoom prompt and compares rendered pixels around Puente de Toledo during repeated vertical drags in 3D and aerial views.
 - `node check.cjs` captures the landing view and first chapter.

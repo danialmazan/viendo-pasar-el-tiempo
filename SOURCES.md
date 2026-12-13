@@ -44,6 +44,10 @@ The check against six 2 km tiles of the 1978 flight used partially whitened imag
 
 The supplementary pyramid in [extra.json](site/extra.json) includes 1957 imagery at about 0.59 m per exported pixel around central Madrid and the Santiago Bernabéu, broader coverage for both early flights and selected landmark tiles at about 0.88 m per pixel. The renderer retains coarser imagery underneath as required and replaces it locally when more detail is available. The archive cannot resolve fine details consistently across dates.
 
+[Street-level exports](scripts/streets.py) use current cadastral addresses as a proxy for populated areas. A square with an address today may show fields in an earlier flight. Each 1 km square uses the best available local detail layer. The 1,896 additional tiles comprise 180 for 1927, 418 for 1957, 437 each for 1978 and 1999, and 424 for 2025. The new exports sample 2025 at 0.625 m per pixel and older flights at about 0.83 m per pixel. Source sharpness and coverage vary. Existing finer central images take priority. Two 2025 cells near Carretera de la Zarzuela and Presa El Pardo returned fully transparent imagery. The renderer retains the overview where detail is missing.
+
+The map requests the additional cells when the view spans less than 1,300 m across and less than 2,200 m along the ground vertically. A camera flight waits until arrival. On narrow screens [intermediate images](scripts/phone.py) reduce transfers. The mobile journey uses seven fixed 1,200 px crops and can load the next stop while the current stop is visible.
+
 ## Buildings and addresses
 
 Author and owner © Dirección General del Catastro, Ministerio de Hacienda. The [building](https://www.catastro.hacienda.gob.es/INSPIRE/Buildings/28/ES.SDGC.BU.atom_28.xml) and [address](https://www.catastro.hacienda.gob.es/INSPIRE/Addresses/28/ES.SDGC.AD.atom_28.xml) ATOM rights statements require that credit. Both archive files and both ATOM feeds matched repeat downloads using TLS verification with the certifi CA bundle. See [SHA-256 checksums](CATASTRO.sha256).

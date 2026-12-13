@@ -104,14 +104,15 @@ def rectify(tile, pyramid, inverse):
     # high-resolution flight ends, never wrap or stretch the last pixel.
     canvas = Image.new("RGBA", (n + 2*pad,) * 2)
     for u, v, size, name in pyramid:
-        if size != side and not (side in (1000, 2000) and size == side * 2):
+        if size != side and not (side in (1000, 2000) and size in (side * 2, 4000)):
             continue
         left = pad + round((u-x)*k)
         top = pad + round((y+side-v-size)*k)
         width = round(size*k)
         if max(left, top) >= canvas.width or min(left, top) + width <= 0:
             continue
-        if size == side:
+        # The 1 km core and outer cells have different pixel densities.
+        if size == side and image(name).width == width:
             canvas.paste(image(name), (left, top))
         else:
             # Crop before enlarging to limit peak memory.
@@ -128,7 +129,8 @@ def rectify(tile, pyramid, inverse):
             ll, lr = uv[row+1, col:col+2]
             mesh.append(((int(l), int(t), int(r), int(b)), (*ul, *ll, *lr, *ur)))
     result = canvas.transform((n, n), Image.Transform.MESH, mesh, Image.Resampling.BICUBIC)
-    result.save(path, quality=87 if side <= 2000 else 78)
+    quality = 74 if "_street_" in key else (87 if side <= 2000 else 78)
+    result.save(path, quality=quality)
     print(key, path.stat().st_size, flush=True)
 
 

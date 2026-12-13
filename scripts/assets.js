@@ -1,8 +1,8 @@
 // Match the registered native tiles, guide/film crops and postcard proofs to
 // this release, including the Image fallback in browsers without WebGL.
 export function tileURL(key) {
-  const path = (key.startsWith("quick/") ? "" : "img/") + key + ".webp";
-  return /^(?:quick\/)?(?:1622_|1927_|mayor|salamanca)/.test(key)
+  const path = (key.includes("/") ? "" : "img/") + key + ".webp";
+  return key.includes("/") || /^(?:1622_|1927_)/.test(key)
     ? path + "?v=" + __RELEASE__
     : path;
 }

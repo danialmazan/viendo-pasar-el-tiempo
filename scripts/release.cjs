@@ -82,6 +82,33 @@ async function view(browser, path = "", { optOut, blocked, duplicate } = {}) {
     args: ["--enable-unsafe-swiftshader"],
   });
   try {
+    for (const width of [390, 1360]) {
+      const { p, seen, finish } = await view(b, "");
+      await p.setViewportSize({ width, height: 844 });
+      await p.click("#explore");
+      await p.click("#dim");
+      await p.click("#search");
+      await p.fill("#results input", "Calle Maqueda 29");
+      await p.waitForSelector("#matches [data-default]");
+      const street = (year) => seen.filter(url => url.includes(year + "_street_"));
+      assert.equal(street("").length, 0, "Opening must not fetch street tiles");
+      const cell = (year) => p.waitForResponse(response =>
+        response.ok() && response.url().includes(year + "_street_-5000_-3000.webp"));
+      await Promise.all([cell(2025), p.click("#matches [data-default]")]);
+      await Promise.all([cell(1978), p.click("#portal")]);
+      // Choose a fresh layer while zoomed out so the cache cannot hide a request.
+      for (let i = 0; i < (width < 700 ? 3 : 2); i++) {
+        await p.click("#minus");
+        await p.waitForTimeout(300);
+      }
+      await p.selectOption("#past", "1999");
+      await p.waitForTimeout(500);
+      assert.equal(street(1999).length, 0, "Overview fetched street tiles");
+      await Promise.all([cell(1999), p.click("#plus")]);
+      await Promise.all([cell(1957), p.selectOption("#past", "1957")]);
+      console.log("Close zoom in Latina OK", width);
+      await finish();
+    }
     for (const path of ["", "en/"]) {
       const { p, seen, finish } = await view(b, path);
       const lang = path ? "en" : "es";

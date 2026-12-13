@@ -125,6 +125,7 @@ const buildings = new T.ShaderMaterial({
 });
 const plane = new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 const tiles = new Map(),
+  streets = new Map(),
   blocks = new Map(),
   loader = new T.TextureLoader(),
   worker = gpu
@@ -142,6 +143,7 @@ let maps,
   busy = 0;
 export async function setup(fn) {
   redraw = fn;
+  if (!location.hash) useTile(cueTile("opening"));
   const [sources, cityKeys, outlines, patches] = await Promise.all(
     ["maps", "city", "districts", "extra"].map((name) =>
       asset(name + ".json", "json"),
@@ -149,7 +151,13 @@ export async function setup(fn) {
   );
   keys = new Set(cityKeys);
   districts = outlines;
-  extra = patches;
+  extra = [];
+  streets.clear();
+  for (const patch of patches) {
+    const [year, x, y, , key] = patch;
+    if (key.includes("_street_")) streets.set(year + "_" + x + "_" + y, key);
+    else extra.push(patch);
+  }
   maps = sources;
   redraw();
 }
@@ -392,16 +400,14 @@ function texture(id, x, y, size) {
   }
   return item;
 }
-export function tilePlan(year, s) {
+export function tilePlan(year, s, opaque = true) {
   const source = maps[year];
   // The municipal Serie B mosaic is displaced relative to ETRS89.
   // Correct all of its levels equally, including previews and comparison passes.
   const dx = year === 1957 ? -109 : 0,
     dy = year === 1957 ? -207 : 0;
-  const radius =
-    s.w *
-    0.51 *
-    Math.hypot(1, (s.aspect ?? innerHeight / innerWidth) / Math.cos(s.t));
+  const height = s.w * (s.aspect ?? innerHeight / innerWidth) / Math.cos(s.t);
+  const radius = 0.51 * Math.hypot(s.w, height);
   const central =
     Math.max(Math.abs(s.x - dx - 1000), Math.abs(s.y - dy - 1000)) + radius <
     5000;
@@ -419,10 +425,21 @@ export function tilePlan(year, s) {
     if (s.w < 5900)
       for (const [x, y, d] of source.tiles)
         if (d === 2000) add(x, y, d, year + "_" + x + "_" + y);
-    if ([1927, 2025, 1656].includes(year) && s.w < 1300)
+    if (opaque && [1927, 2025, 1656].includes(year) && s.w < 1300)
       for (let x = -1000; x < 2000; x += 1000)
         for (let y = -1000; y < 2000; y += 1000)
           add(x, y, 1000, year + "_detail_" + x + "_" + y);
+    // Search only the grid cells near the viewport. Bound the long edge on
+    // portrait and tilted views to keep texture memory under control.
+    if (opaque && year >= 1927 && !s.moving && s.w < 1300 && height < 2200) {
+      const cx = s.x - dx, cy = s.y - dy, reach = radius + 80;
+      const start = (c) => Math.floor((c - reach) / 1000) * 1000;
+      for (let x = start(cx); x < cx + reach; x += 1000)
+        for (let y = start(cy); y < cy + reach; y += 1000) {
+          const key = streets.get(year + "_" + x + "_" + y);
+          if (key) add(x, y, 1000, key);
+        }
+    }
     for (const [k, x, y, d, id] of extra) {
       if (
         k !== year ||
@@ -438,6 +455,28 @@ export function tilePlan(year, s) {
   const distance = ([x, y, d]) => Math.hypot(s.x - x - d / 2, s.y - y - d / 2);
   wanted.sort((a, b) => a[2] - b[2] || distance(a) - distance(b));
   return { wanted, preview, central, box: source.box, dx, dy };
+}
+// A quick overview already backs the image while the sharp tiles arrive.
+// Avoid downloading intermediate layers when every visible cell is supplied.
+function phoneLayers(wanted, s, dx, dy) {
+  const available = new Set();
+  for (const tile of wanted) {
+    const [x, y, d, key] = tile;
+    if ((d === 1000 && key.includes("_detail_") && s.w >= 600) ||
+        (d >= 1800 && s.w >= d * 0.72))
+      tile[3] = "phone/" + key;
+    if (d === 1000 && !tiles.get(tile[3])?.failed)
+      available.add(x + "," + y);
+  }
+  if (!available.size) return wanted;
+  return wanted.filter(([x, y, d]) => {
+    if (d === 1000) return true;
+    const start = (v, shift) => Math.floor((v - shift) / 1000) * 1000 + shift;
+    for (let u = start(x, dx); u < x + d; u += 1000)
+      for (let v = start(y, dy); v < y + d; v += 1000)
+        if (visible(u, v, 1000, s) && !available.has(u + "," + v)) return true;
+    return false;
+  });
 }
 function cueTile(name) {
   const [, x, y, side] = scenes[name];
@@ -459,13 +498,17 @@ export function prepare(name, cityView) {
 }
 function raster(year, opacity, s, order, style) {
   const cue = s.cues?.find((name) => scenes[name][0] === year);
-  let { wanted, preview, central } = tilePlan(year, s);
+  let { wanted, preview, central, dx, dy } = tilePlan(year, s, opacity >= 0.999);
   if (cue) {
     wanted = [];
     preview = cueTile(cue);
   } else if (wanted.length || s.fast) {
     preview[3] = "quick/" + preview[3];
     useTile(preview);
+    if (innerWidth <= 680) {
+      wanted = phoneLayers(wanted, s, dx, dy);
+      if (s.moving) wanted = wanted.filter(([, , , key]) => tiles.has(key));
+    }
   }
   let list = [],
     waiting = false;
@@ -486,7 +529,7 @@ function raster(year, opacity, s, order, style) {
   if (opacity < 0.999) {
     list = list.filter((t) => t[2] === 2000);
     if (!central || waiting || !list.length) list = [preview];
-  } else if (!list.length || waiting || !central || s.w >= 5900)
+  } else if (!list.length || waiting || !central || s.moving || s.w >= 5900 || list.length < wanted.length)
     list.push(preview);
   list.reverse();
   let ready = false;
