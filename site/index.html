@@ -33,7 +33,7 @@
     <meta name="twitter:description" content="Recorre cuatro siglos de Madrid con planos históricos, fotografías aéreas y la ciudad en 3D. Mira la película de un minuto y crea una postal de tu calle." />
     <meta name="twitter:image" content="https://danielalmazan.com/viendo-pasar-el-tiempo/social.jpg" />
     <meta name="twitter:image:alt" content="La Puerta del Sol en el plano de Texeira de 1656 y en la fotografía aérea de Madrid de 2025." />
-    <link rel="stylesheet" href="style.css?v=25d27d15e35a" />
+    <link rel="stylesheet" href="style.css?v=fefb75d47a0d" />
     <link
       rel="preload"
       href="cormorant-garamond-latin-wght-italic.woff2"
@@ -85,7 +85,10 @@
       <button id="lang"></button><button id="info"></button>
     </header>
     <main>
-      <div id="kicker"></div>
+      <div class="stepHeading">
+        <div id="kicker"></div>
+        <button id="exitStep"></button>
+      </div>
       <h1></h1>
       <p id="intro"></p>
       <div id="actions">
@@ -108,7 +111,7 @@
           <path fill="#f3c078" d="M15 1 7 31 15 25Z" />
         </svg>
       </button>
-      <div><button id="plus">+</button><button id="minus">−</button></div>
+      <div class="zoom"><button id="plus">+</button><button id="minus">−</button></div>
       <button id="watch"></button>
       <button id="camera"></button>
     </nav>
@@ -250,7 +253,7 @@
       </div>
     </dialog>
     <noscript>Activa JavaScript para explorar Madrid.</noscript>
-    <script src="app.js?v=25d27d15e35a" defer></script>
+    <script src="app.js?v=fefb75d47a0d" defer></script>
     <!-- Cloudflare Web Analytics -->
 <script id="cf-analytics-loader">
 (() => {

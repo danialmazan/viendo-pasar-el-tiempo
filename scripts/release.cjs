@@ -112,19 +112,26 @@ async function view(browser, path = "", { optOut, blocked, duplicate } = {}) {
           search: get("search").innerText.trim(),
           circle: box("search").width === box("search").height,
           ordered:
+            box("search").bottom < box("north").top &&
             box("minus").bottom < box("watch").top &&
+            box("layers").top - box("camera").bottom >
+              box("camera").top - box("watch").bottom &&
             box("watch").bottom < box("camera").top,
-          idle:
-            getComputedStyle(get("portal")).borderColor ===
-            getComputedStyle(get("layers")).borderColor,
+          idle: !get("portal").classList.contains("active"),
+          timeline:
+            box("year").right < box("play").left &&
+            box("play").right < box("rail").left &&
+            Math.abs(box("year").y - box("play").y) < 2 &&
+            Math.abs(box("play").y - box("rail").y) < 2,
         };
       });
       assert.deepEqual(compact, {
-        tools: ["", "3D", "Portal"],
+        tools: ["", "3D", ""],
         search: "",
         circle: true,
         ordered: true,
         idle: true,
+        timeline: true,
       });
       await p.tap("#layers");
       await p
@@ -140,6 +147,10 @@ async function view(browser, path = "", { optOut, blocked, duplicate } = {}) {
         [390, 844],
       ]) {
         await p.setViewportSize({ width, height });
+        await p.waitForFunction(() =>
+          !!document.querySelector("nav #tools") ===
+            (innerWidth <= 680 || innerHeight <= 460),
+        );
         const failures = await p.evaluate(() => {
           const ids = [
             "layers",
@@ -159,10 +170,12 @@ async function view(browser, path = "", { optOut, blocked, duplicate } = {}) {
               document.elementFromPoint(x + width / 2, y + height / 2),
             );
           });
-          const y = (id) =>
-            document.getElementById(id).getBoundingClientRect().y;
-          if (y("layers") !== y("portal") || y("dim") !== y("layers"))
-            blocked.push("tool row");
+          const mobile = innerWidth <= 680 || innerHeight <= 460;
+          const axis = mobile ? "x" : "y";
+          const positions = ["layers", "dim", "portal"].map(
+            id => document.getElementById(id).getBoundingClientRect()[axis],
+          );
+          if (new Set(positions).size !== 1) blocked.push("tool alignment");
           return blocked;
         });
         assert.deepEqual(

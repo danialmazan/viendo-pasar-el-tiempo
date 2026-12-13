@@ -251,6 +251,7 @@ function copy() {
   button("camera", postcardName, icon("postcard"));
   const filmName = t("Madrid en un minuto", "Madrid in a minute");
   button("watch", filmName, icon("film"));
+  button("exitStep", t("Salir del viaje", "Exit journey"), icon("close"));
   button("leavePlace", t("Cerrar", "Close"), icon("close"));
   id("dim").hidden = !gpu;
   id("dim").dataset.mode = "";
@@ -739,7 +740,7 @@ id("tour").onclick = () =>
     : chapter === 6
       ? story(0, { auto: !reduce, time: 0 })
       : story(chapter + 1);
-id("explore").onclick = () => {
+id("exitStep").onclick = id("explore").onclick = () => {
   if (view === "story") s.compare = false;
   free();
 };
@@ -1216,6 +1217,22 @@ document.onkeydown = (e) => {
     request();
   }
 };
+// Keep keyboard order in sync with the mobile control rail on rotation.
+const mobileRail = matchMedia(
+  "(max-width: 680px), (pointer: coarse) and (max-height: 460px)",
+);
+function arrangeControls() {
+  if (mobileRail.matches) {
+    $("nav").prepend(id("search"));
+    $("nav").append(id("tools"));
+  } else {
+    id("find").prepend(id("search"));
+    id("journey").after(id("tools"));
+  }
+}
+mobileRail.addEventListener("change", arrangeControls);
+if (mobileRail.matches) arrangeControls();
+
 let narrowIntro = small();
 window.onresize = () => {
   resize();

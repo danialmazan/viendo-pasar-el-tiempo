@@ -127,7 +127,7 @@ header {
 }
 #search,
 #compare,
-nav div,
+nav .zoom,
 #north,
 #results,
 #panel,
@@ -247,7 +247,7 @@ nav {
   gap: 14px;
   justify-items: center;
 }
-nav div {
+nav .zoom {
   display: grid;
 }
 nav button,
@@ -256,7 +256,7 @@ nav button,
   width: 46px;
   font-size: 24px;
 }
-nav div button + button {
+nav .zoom button + button {
   border-top: 1px solid #ffffff29;
 }
 #dim {
@@ -3056,5 +3056,207 @@ body:is(.intro, .free, .story) nav {
     height: 31px;
     flex-shrink: 0;
     font-size: 11px;
+  }
+}
+
+.stepHeading {
+  display: contents;
+}
+#exitStep {
+  display: none;
+}
+@media (max-width: 680px), (pointer: coarse) and (max-height: 460px) {
+  /* Switching from label to dot must update the anchor in the same frame. */
+  .pin {
+    transition: none;
+  }
+  .pin:before {
+    left: 50%;
+    transform: translate(-50%, 50%);
+    bottom: 0;
+  }
+  .pin.dot:before {
+    bottom: 50%;
+  }
+  .pin.dot:is(:hover, :focus-visible) {
+    transform: translate(-50%, -50%);
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    font-size: 0;
+    background: none;
+  }
+  .author {
+    border-right: 1px solid #fff4;
+    padding-right: 8px;
+    height: 21px;
+  }
+  body:is(.intro, .free, .story) nav {
+    --size: clamp(32px, 5dvh, 40px);
+    top: max(56px, calc(52px + env(safe-area-inset-top)));
+    gap: clamp(4px, 0.9dvh, 8px);
+    z-index: 3;
+  }
+  body nav :is(#search, #north, #plus, #minus, #watch, #camera) {
+    width: var(--size);
+    height: var(--size);
+  }
+  nav #tools {
+    position: static;
+    transform: none;
+    flex-direction: column;
+    margin-top: 9px;
+    gap: 0;
+    border-radius: 25px;
+    border: 1px solid #ffcf8877;
+    background: #101b25f2;
+    box-shadow: 0 3px 14px #050e1944;
+    overflow: hidden;
+  }
+  nav #tools :is(#layers, #dim, #portal) {
+    width: calc(var(--size) + 4px);
+    height: calc(var(--size) + 4px);
+    border-radius: 0;
+    border: none;
+    padding: 0;
+    font-size: 14px;
+    color: var(--gold);
+    box-shadow: none;
+  }
+  nav #tools :is(#dim, #portal) {
+    border-top: 1px solid #ffda9840;
+  }
+  nav #tools #portal svg {
+    display: block;
+    width: 21px;
+  }
+  nav #tools #portal .short {
+    display: none;
+  }
+  nav #tools #dim.active:hover,
+  nav #tools :is(#layers, #dim, #portal):is(.active, :hover) {
+    background: var(--gold);
+    color: var(--ink);
+  }
+  #results {
+    top: max(102px, calc(98px + env(safe-area-inset-top)));
+    max-height: calc(100dvh - 118px);
+    overflow: auto;
+  }
+  .story nav #tools {
+    display: none;
+  }
+  .story .stepHeading {
+    display: block;
+    position: relative;
+    width: 100%;
+    align-self: start;
+  }
+  .story #exitStep {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    right: -9px;
+    width: 42px;
+    height: 42px;
+    color: var(--gold);
+    opacity: 0.82;
+  }
+  .story #exitStep svg {
+    width: 17px;
+  }
+  .story main, .free #place, .free #panel {
+    z-index: 4;
+  }
+}
+@media (max-width: 500px), (max-width: 680px) and (min-height: 461px) {
+  .free #panel, .free #place, .intro #panel {
+    width: calc(100% - 2 * var(--pad) - 52px);
+    max-height: calc(100dvh - 240px);
+  }
+  .free #panel, .intro #panel {
+    right: calc(var(--pad) + 52px);
+    bottom: calc(var(--foot) + 70px);
+  }
+  .free #place {
+    left: var(--pad);
+    transform: none;
+  }
+  footer {
+    display: flex;
+    height: 62px;
+    gap: 9px;
+    align-items: flex-start;
+  }
+  #stamp, .story #stamp {
+    display: block;
+    height: auto;
+    padding: 0;
+    width: 2.15em;
+    font-size: clamp(27px, 8vw, 34px);
+  }
+  #year {
+    font-size: inherit;
+    line-height: 37px;
+  }
+  #source {
+    position: absolute;
+    top: 37px;
+    left: 0;
+    height: 24px;
+    width: calc(2.15 * clamp(27px, 8vw, 34px) + 47px);
+    font-size: 8px;
+    letter-spacing: 0.3px;
+  }
+  footer #play {
+    align-self: flex-start;
+  }
+  #rail {
+    margin: 0 14px;
+    height: 60px;
+  }
+  #ticks, #scale {
+    top: 18px;
+  }
+  #time {
+    top: -2px;
+  }
+  #ticks button {
+    font-size: 10px;
+  }
+  #studio, .free #panel, .free #place {
+    bottom: calc(var(--foot) + 70px);
+  }
+  .free #notice:not(:empty) {
+    bottom: calc(var(--foot) + 75px);
+  }
+  .free:has(#studio:not([hidden])) #notice:not(:empty) {
+    bottom: calc(var(--foot) + 174px);
+  }
+  .intro main, .story main {
+    bottom: calc(var(--foot) + 84px);
+  }
+  .free #journey {
+    max-width: calc(100vw - 2 * var(--pad) - 48px);
+    left: var(--pad);
+    transform: none;
+  }
+}
+@media (max-width: 350px) {
+  #ticks button:nth-child(4n + 3):not(:last-child) {
+    display: none;
+  }
+}
+@media (min-width: 501px) and (max-height: 460px) {
+  body:is(.intro, .free, .story) nav:has(#tools) {
+    --size: 30px;
+    top: 46px;
+  }
+  body nav #tools, .reading nav #tools {
+    position: absolute;
+    right: calc(100% + 10px);
+    bottom: 0;
   }
 }
